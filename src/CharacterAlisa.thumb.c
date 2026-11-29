@@ -984,11 +984,17 @@ void alisa_actionDie(CharacterAttr* alisa, const MapInfo *mapInfo,
 	alisa->spriteDisplay.spriteSet = alisaDieSet[alisa->direction];
 }
 
+
+
+#define ALISA_JUMP_DOWNWARDSLASH_STARTATTACKFRAME 3
 #define ALISA_JUMP_DOWNWARDSLASH_LASTFRAME 4
+
+#define ALISA_JUMP_DOWNWARDSLASH_ATTACKDISPLAYFRAME 6
 
 void alisa_actionJumpDownwardSlash(CharacterAttr* alisa, const MapInfo *mapInfo, 
 	const CharacterCollection *characterCollection, CharacterActionCollection *charActionCollection) {
 	bool isLastFrame = false;
+	int attackVal = 8;
 
 	//mprinter_printf("FALLING DOWN\n");
 	alisa->spriteDisplay.imageUpdateStatus = ENoUpdate;
@@ -1017,6 +1023,33 @@ void alisa_actionJumpDownwardSlash(CharacterAttr* alisa, const MapInfo *mapInfo,
 	if (alisa->spriteDisplay.currentAnimationFrame == ALISA_JUMP_DOWNWARDSLASH_LASTFRAME && alisa->spriteDisplay.numberOfFramesPassed > 4) {
 		alisa->spriteDisplay.numberOfFramesPassed = 4;
 	}
+	
+	int currentAnimationFrame = commonGetCurrentAnimationFrame(alisa);
+	int displayCountFrame = commonGetCurrentDisplayFrame(alisa);
+	if (currentAnimationFrame >= ALISA_JUMP_DOWNWARDSLASH_STARTATTACKFRAME && 
+		(currentAnimationFrame <= ALISA_JUMP_DOWNWARDSLASH_LASTFRAME && displayCountFrame < ALISA_JUMP_DOWNWARDSLASH_ATTACKDISPLAYFRAME)) {
+		BoundingBox collisionBox;
+		
+		commonCharacter_createAttackBoundingBox(&alisa->position, 
+			alisa_normalSlashOffsetX[alisa->faceDirection&EDirectionsMax],
+			alisa_normalSlashOffsetY[alisa->faceDirection&EDirectionsMax], 
+			&alisa_slashCollisionBox[alisa->faceDirection&EDirectionsMax], 
+			currentAnimationFrame&1, &collisionBox);
+			
+		if (displayCountFrame < ALISA_JUMP_DOWNWARDSLASH_ATTACKDISPLAYFRAME){
+			mchar_actione_add(alisa, charActionCollection, alisa_NormalAttack[alisa->faceDirection&EDirectionsMax], attackVal, 1, &collisionBox);
+		} else {
+			//mchar_actione_remove(alisa, charActionCollection);
+			mchar_actione_add(alisa, charActionCollection, alisa_NormalAttack[alisa->faceDirection&EDirectionsMax], attackVal, 0, &collisionBox);
+		}
+	} else {
+		mchar_actione_remove(alisa, charActionCollection);
+	}
+	
+	if (commonGetCurrentAnimationFrame(alisa) == ALISA_SLASH_STARTSOUND_FRAME && commonGetCurrentDisplayFrame(alisa) == 0) {
+		msound_setChannel(&soundeffect_slash, false);
+	}
+	
 	//mprinter_printf("CURRENT FRAME %d passed %d\n", alisa->spriteDisplay.currentAnimationFrame, alisa->spriteDisplay.numberOfFramesPassed);
 	alisa->spriteDisplay.spriteSet = alisaJumpDownwardSlashSet[alisa->faceDirection&EDirectionsMax];
 }
@@ -1062,10 +1095,14 @@ void alisa_actionJumpForwardDownwardSlash(CharacterAttr* alisa, const MapInfo *m
 	alisa_actionJumpDownwardSlash(alisa, mapInfo, characterCollection, charActionCollection);
 }
 
+#define ALISA_JUMP_UPWARDSLASH_STARTATTACKFRAME 2
 #define ALISA_JUMP_UPWARDSLASH_LASTFRAME 3
+
+#define ALISA_JUMP_UPWARDSLASH_ATTACKDISPLAYFRAME 4
+
 void alisa_actionJumpUpwardSlash(CharacterAttr* alisa, const MapInfo *mapInfo, 
 	const CharacterCollection *characterCollection, CharacterActionCollection *charActionCollection) {
-	bool isLastFrame = false;
+	bool isLastFrame = false, attackVal = 8;
 
 	//mprinter_printf("FALLING DOWN\n");
 	alisa->spriteDisplay.imageUpdateStatus = ENoUpdate;
@@ -1096,8 +1133,37 @@ void alisa_actionJumpUpwardSlash(CharacterAttr* alisa, const MapInfo *mapInfo,
 	if (alisa->spriteDisplay.currentAnimationFrame == ALISA_JUMP_UPWARDSLASH_LASTFRAME && alisa->spriteDisplay.numberOfFramesPassed > 5) {
 		alisa->spriteDisplay.numberOfFramesPassed = 5;
 	}
+	
+	int currentAnimationFrame = commonGetCurrentAnimationFrame(alisa);
+	int displayCountFrame = commonGetCurrentDisplayFrame(alisa);
+	if (currentAnimationFrame >= ALISA_JUMP_UPWARDSLASH_STARTATTACKFRAME && 
+		(currentAnimationFrame <= ALISA_JUMP_UPWARDSLASH_LASTFRAME && displayCountFrame < 4)) {
+		BoundingBox collisionBox;
+		
+		commonCharacter_createAttackBoundingBox(&alisa->position, 
+			alisa_normalSlashOffsetX[alisa->faceDirection&EDirectionsMax],
+			alisa_normalSlashOffsetY[alisa->faceDirection&EDirectionsMax], 
+			&alisa_slashCollisionBox[alisa->faceDirection&EDirectionsMax], 
+			currentAnimationFrame&1, &collisionBox);
+			
+		if (displayCountFrame < ALISA_JUMP_UPWARDSLASH_ATTACKDISPLAYFRAME){
+			mchar_actione_add(alisa, charActionCollection, alisa_NormalAttack[alisa->faceDirection&EDirectionsMax], attackVal, 1, &collisionBox);
+		} else {
+			//mchar_actione_remove(alisa, charActionCollection);
+			mchar_actione_add(alisa, charActionCollection, alisa_NormalAttack[alisa->faceDirection&EDirectionsMax], attackVal, 0, &collisionBox);
+		}
+	} else {
+		mchar_actione_remove(alisa, charActionCollection);
+	}
+	
+	if (commonGetCurrentAnimationFrame(alisa) == ALISA_SLASH_STARTSOUND_FRAME && commonGetCurrentDisplayFrame(alisa) == 0) {
+		msound_setChannel(&soundeffect_slash, false);
+	}
+	
 	//mprinter_printf("CURRENT FRAME %d passed %d\n", alisa->spriteDisplay.currentAnimationFrame, alisa->spriteDisplay.numberOfFramesPassed);
 	alisa->spriteDisplay.spriteSet = alisaJumpUpwardSlashSet[alisa->faceDirection&EDirectionsMax];
+
+	countEnemyHit((CharacterPlayerControl*)alisa->free, mchar_actione_find(alisa, charActionCollection));
 }
 
 void alisa_actionJumpForwardUpwardSlash(CharacterAttr* alisa, const MapInfo *mapInfo, 

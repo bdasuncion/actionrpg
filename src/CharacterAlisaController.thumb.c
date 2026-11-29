@@ -751,7 +751,7 @@ void alisa_jumpForwardDownwardSlashController(CharacterAttr* character, const Ma
 	}
    
 	if (alisa_hasLanded(character, charControl, mapInfo, characterCollection)) {
-		mprinter_printf("LAND DOWNWARD\n");
+		//mprinter_printf("LAND DOWNWARD\n");
 		character->controller = &alisa_landDownwardSlashController;
 		character->controller(character, mapInfo, characterCollection);
 		return;
@@ -802,7 +802,7 @@ void alisa_jumpDownwardSlashController(CharacterAttr* character, const MapInfo *
 	}
    
 	if (alisa_hasLanded(character, charControl, mapInfo, characterCollection)) {
-		mprinter_printf("LAND DOWNWARD\n");
+		//mprinter_printf("LAND DOWNWARD\n");
 		character->controller = &alisa_landDownwardSlashController;
 		character->controller(character, mapInfo, characterCollection);
 		return;
@@ -864,7 +864,7 @@ void alisa_stunnedController(CharacterAttr* character, const MapInfo *mapInfo,
 	//mprinter_printf("SCREEN %d %d\n", nextScreenFrame, MAX_STUN_ANIMATION);
 	if (nextScreenFrame > MAX_STUN_ANIMATION) {
 		if (character->stats.currentLife <= 0) {
-			mprinter_printf("GO TO DIE CONTROLLER");
+			//mprinter_printf("GO TO DIE CONTROLLER");
 			charControl->currentStatus = EAlisaStatusDie;
 			character->controller = &alisa_dieController;
 			return;
