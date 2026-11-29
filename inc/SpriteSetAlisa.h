@@ -21,3 +21,5 @@ extern const SpriteSet * const alisaReverseSwordSlashSet[];
 extern const SpriteSet * const alisaSpinningSwordSlashSet[];
 extern const SpriteSet * const alisaDieSet[];
 extern const SpriteSet * const alisaJumpDownwardSlashSet[];
+extern const SpriteSet * const alisaJumpUpwardSlashSet[];
+extern const SpriteSet * const alisaLandDownwardSlashSet[];

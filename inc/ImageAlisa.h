@@ -270,4 +270,34 @@ extern const unsigned int alisa_jumpdownwardslash_up_image0[];
 extern const unsigned int alisa_jumpdownwardslash_up_image1[];
 extern const unsigned int alisa_jumpdownwardslash_up_image2[];
 extern const unsigned int alisa_jumpdownwardslash_up_image3[];
+
+extern const unsigned int alisa_jumpupwardslash_down_image0[];
+extern const unsigned int alisa_jumpupwardslash_down_image1[];
+extern const unsigned int alisa_jumpupwardslash_down_image2[];
+extern const unsigned int alisa_jumpupwardslash_down_image3[];
+
+extern const unsigned int alisa_jumpupwardslash_side_image0[];
+extern const unsigned int alisa_jumpupwardslash_side_image1[];
+extern const unsigned int alisa_jumpupwardslash_side_image2[];
+extern const unsigned int alisa_jumpupwardslash_side_image3[];
+
+extern const unsigned int alisa_jumpupwardslash_up_image0[];
+extern const unsigned int alisa_jumpupwardslash_up_image1[];
+extern const unsigned int alisa_jumpupwardslash_up_image2[];
+extern const unsigned int alisa_jumpupwardslash_up_image3[];
+
+extern const unsigned short alisa_landdownwardslash_down_pal[];
+extern const unsigned int alisa_landdownwardslash_down_image0[];
+extern const unsigned int alisa_landdownwardslash_down_image1[];
+extern const unsigned int alisa_landdownwardslash_down_image2[];
+
+extern const unsigned short alisa_landdownwardslash_side_pal[];
+extern const unsigned int alisa_landdownwardslash_side_image0[];
+extern const unsigned int alisa_landdownwardslash_side_image1[];
+extern const unsigned int alisa_landdownwardslash_side_image2[];
+
+extern const unsigned short alisa_landdownwardslash_up_pal[];
+extern const unsigned int alisa_landdownwardslash_up_image0[];
+extern const unsigned int alisa_landdownwardslash_up_image1[];
+extern const unsigned int alisa_landdownwardslash_up_image2[];
 #endif
