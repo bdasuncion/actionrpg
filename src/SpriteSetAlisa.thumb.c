@@ -103,3 +103,19 @@ extern const SpriteSet alisa_jumpdownwardslash_up;
 
 const SpriteSet * const alisaJumpDownwardSlashSet[] = { &alisa_jumpdownwardslash_down, &alisa_jumpdownwardslash_down, &alisa_jumpdownwardslash_right, 
     &alisa_jumpdownwardslash_up, &alisa_jumpdownwardslash_up, &alisa_jumpdownwardslash_up, &alisa_jumpdownwardslash_left, &alisa_jumpdownwardslash_down };
+	
+extern const SpriteSet alisa_jumpupwardslash_down;
+extern const SpriteSet alisa_jumpupwardslash_left;
+extern const SpriteSet alisa_jumpupwardslash_right;
+extern const SpriteSet alisa_jumpupwardslash_up;
+
+const SpriteSet * const alisaJumpUpwardSlashSet[] = { &alisa_jumpupwardslash_down, &alisa_jumpupwardslash_down, &alisa_jumpupwardslash_right, 
+    &alisa_jumpupwardslash_up, &alisa_jumpupwardslash_up, &alisa_jumpupwardslash_up, &alisa_jumpupwardslash_left, &alisa_jumpupwardslash_down };
+
+extern const SpriteSet alisa_landdownwardslash_down;
+extern const SpriteSet alisa_landdownwardslash_left;
+extern const SpriteSet alisa_landdownwardslash_right;
+extern const SpriteSet alisa_landdownwardslash_up;
+
+const SpriteSet * const alisaLandDownwardSlashSet[] = { &alisa_landdownwardslash_down, &alisa_landdownwardslash_down, &alisa_landdownwardslash_right, 
+    &alisa_landdownwardslash_up, &alisa_landdownwardslash_up, &alisa_landdownwardslash_up, &alisa_landdownwardslash_left, &alisa_landdownwardslash_down };

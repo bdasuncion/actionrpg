@@ -38,6 +38,12 @@ void alisa_jumpForwardDownwardSlashController(CharacterAttr* character, const Ma
 	const CharacterCollection *characterCollection);
 void alisa_jumpDownwardSlashController(CharacterAttr* character, const MapInfo *mapInfo, 
 	const CharacterCollection *characterCollection);
+void alisa_jumpUpwardSlashController(CharacterAttr* character, const MapInfo *mapInfo, 
+	const CharacterCollection *characterCollection);
+void alisa_jumpForwardUpwardSlashController(CharacterAttr* character, const MapInfo *mapInfo, 
+	const CharacterCollection *characterCollection);
+void alisa_landDownwardSlashController(CharacterAttr* character, const MapInfo *mapInfo, 
+	const CharacterCollection *characterCollection);
 
 const EDirections DEFAULT_DIRECTIONMAP[EDirectionsCount] = {
 	EDown,EDown,ERight,EUp,EUp,EUp,ELeft,EDown
@@ -132,7 +138,7 @@ bool controlButtonHold(CharacterPlayerControl *control, const CharFuncController
 		if (!isBPressed()) {
 			*holdInterval = control->buttonB_PressInterval;
 			//control->buttonB_PressInterval = 0;
-			mprinter_printf("B PRESSED\n");
+			//mprinter_printf("B PRESSED\n");
 			return true;
 		} else if (isBPressed()){
 			control->buttonB_PressInterval += 1*(control->buttonB_PressInterval < MAX_BUTTON_INTERVAL);
@@ -140,7 +146,7 @@ bool controlButtonHold(CharacterPlayerControl *control, const CharFuncController
 		
 		*holdInterval = control->buttonB_PressInterval;
 		if (control->buttonB_PressInterval >= intervalMax) {
-			mprinter_printf("B PRESSED MAX\n");
+			//mprinter_printf("B PRESSED MAX\n");
 			return true;
 		}
 	}
@@ -548,6 +554,55 @@ void alisa_jumpUpController(CharacterAttr* character, const MapInfo *mapInfo,
 	
 	character->getBounds = &alisa_getBoundingBoxMoving;	
 	character->nextAction = EAlisaJumpUp;
+	
+	if (controlButtonCheckSpecificAction(character, &alisa_slashController)) {
+		character->nextAction = EAlisaJumpUpwardSlash;
+		character->controller = &alisa_jumpUpwardSlashController;
+		character->controller(character, mapInfo, characterCollection);
+		return;
+	}
+
+	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
+
+	//if (isLastFrame) {
+	if (character->movementCtrl.currentFrame >= ALISA_JUMP_MAX_FRAMES) {
+		character->nextDirection = character->direction&EDirectionsMax;
+		character->nextAction = EAlisaFallingDown;
+		character->controller = &alisa_fallingDownController;
+		character->controller(character, mapInfo, characterCollection);
+	} else {
+		if (commonGetCurrentAnimationFrame(character) >= ALISA_JUMPUP2_JUMPFORWARD_TRANSITIONFRAME && 
+			direction != EUnknown && (character->nextAction == character->action)) {
+			EDirections clockwise = (character->faceDirection - 1)&EDirectionsMax;
+			EDirections counterClockwise = (character->faceDirection + 1)&EDirectionsMax;
+			if (direction == character->faceDirection | 
+				direction == clockwise | direction == counterClockwise) {
+				character->nextAction = EAlisaJumpForward;
+				character->action = EAlisaJumpForward;
+				character->nextDirection = direction&EDirectionsMax;
+				character->controller = &alisa_jumpForwardController;
+				character->controller(character, mapInfo, characterCollection);
+				return;
+			}
+		}
+	}
+}
+
+void alisa_jumpUpwardSlashController(CharacterAttr* character, const MapInfo *mapInfo, 
+	const CharacterCollection *characterCollection) {
+   EDirections direction = KEYPRESS_DIRECTION;
+   //mprinter_printf("PRESS %d", KEYPRESS);
+   int nextScreenFrame, nextAnimationFrame, hold;
+   bool isLastFrame = false;
+   CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
+   character->distanceFromGround = 1024;
+ 
+	if (alisa_isStunned(character, charControl, mapInfo, characterCollection)) {
+		return;
+	}
+	
+	character->getBounds = &alisa_getBoundingBoxMoving;	
+	character->nextAction = EAlisaJumpUpwardSlash;
 		
 	if (commonGetCurrentAnimationFrame(character) >= ALISA_JUMPUP2_JUMPFORWARD_TRANSITIONFRAME && 
 		direction != EUnknown && (character->nextAction == character->action)) {
@@ -555,17 +610,19 @@ void alisa_jumpUpController(CharacterAttr* character, const MapInfo *mapInfo,
 		EDirections counterClockwise = (character->faceDirection + 1)&EDirectionsMax;
 		if (direction == character->faceDirection | 
 			direction == clockwise | direction == counterClockwise) {
-			character->nextAction = EAlisaJumpForward;
-			character->action = EAlisaJumpForward;
+			character->nextAction = EAlisaJumpForwardUpwardSlash;
+			//character->action = EAlisaJumpForwardUpwardSlash;
 			character->nextDirection = direction&EDirectionsMax;
-			character->controller = &alisa_jumpForwardController;
+			character->controller = &alisa_jumpForwardUpwardSlashController;
 			character->controller(character, mapInfo, characterCollection);
 			return;
 		}
 	}
 	
-	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
-	if (isLastFrame) {
+	//commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
+
+	//if (isLastFrame) {
+	if (character->movementCtrl.currentFrame >= ALISA_JUMP_MAX_FRAMES) {
 		character->nextDirection = character->direction&EDirectionsMax;
 		character->nextAction = EAlisaFallingDown;
 		character->controller = &alisa_fallingDownController;
@@ -589,8 +646,47 @@ void alisa_jumpForwardController(CharacterAttr* character, const MapInfo *mapInf
 	
 	character->nextAction = EAlisaJumpForward;
 	
+	if (controlButtonCheckSpecificAction(character, &alisa_slashController)) {
+		character->nextAction = EAlisaJumpForwardUpwardSlash;
+		character->controller = &alisa_jumpForwardUpwardSlashController;
+		character->controller(character, mapInfo, characterCollection);
+		return;
+	}
+	
 	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
-	if (isLastFrame) {
+
+	//if (isLastFrame) {
+	if (character->movementCtrl.currentFrame >= ALISA_JUMP_MAX_FRAMES) {
+		character->nextDirection = character->direction&EDirectionsMax;
+		character->nextAction = EAlisaFallingDownForward;
+		character->controller = &alisa_fallingDownForwardController;
+		character->controller(character, mapInfo, characterCollection);
+	}
+}
+
+void alisa_jumpForwardUpwardSlashController(CharacterAttr* character, const MapInfo *mapInfo, 
+	const CharacterCollection *characterCollection) {
+   //EDirections direction = KEYPRESS_DIRECTION;
+   int nextScreenFrame, nextAnimationFrame, hold;
+   int prevAction = character->action;
+   bool isLastFrame = false;
+   CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
+    character->distanceFromGround = 1024;
+ 
+	if (alisa_isStunned(character, charControl, mapInfo, characterCollection)) {
+		return;
+	}
+	
+	character->getBounds = &alisa_getBoundingBoxMoving;
+	
+	character->nextAction = EAlisaJumpForwardUpwardSlash;
+	
+	character->action = EAlisaJumpForwardUpwardSlash;
+	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
+	character->action = prevAction;
+
+	//if (isLastFrame) {
+	if (character->movementCtrl.currentFrame >= ALISA_JUMP_MAX_FRAMES) {
 		character->nextDirection = character->direction&EDirectionsMax;
 		character->nextAction = EAlisaFallingDownForward;
 		character->controller = &alisa_fallingDownForwardController;
@@ -602,6 +698,7 @@ void alisa_jumpController(CharacterAttr* character, const MapInfo *mapInfo,
 	const CharacterCollection *characterCollection) {
    EDirections direction = KEYPRESS_DIRECTION;
    //if (direction != EUnknown) {
+   
    if (direction == character->direction) {
 		character->controller = &alisa_jumpForwardController;
 		character->controller(character, mapInfo, characterCollection);
@@ -618,7 +715,7 @@ void alisa_fallingDownForwardController(CharacterAttr* character, const MapInfo 
    bool isLastFrame = false;
    CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
    character->distanceFromGround = 1024;
-
+	//mprinter_printf("FALL\n");
    	if (alisa_isStunned(character, charControl, mapInfo, characterCollection)) {
 		return;
 	}
@@ -654,6 +751,9 @@ void alisa_jumpForwardDownwardSlashController(CharacterAttr* character, const Ma
 	}
    
 	if (alisa_hasLanded(character, charControl, mapInfo, characterCollection)) {
+		mprinter_printf("LAND DOWNWARD\n");
+		character->controller = &alisa_landDownwardSlashController;
+		character->controller(character, mapInfo, characterCollection);
 		return;
 	}
 
@@ -670,7 +770,7 @@ void alisa_fallingDownController(CharacterAttr* character, const MapInfo *mapInf
    bool isLastFrame = false;
    CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
    character->distanceFromGround = 1024;
-
+	//mprinter_printf("FALL\n");
    	if (alisa_isStunned(character, charControl, mapInfo, characterCollection)) {
 		return;
 	}
@@ -702,6 +802,9 @@ void alisa_jumpDownwardSlashController(CharacterAttr* character, const MapInfo *
 	}
    
 	if (alisa_hasLanded(character, charControl, mapInfo, characterCollection)) {
+		mprinter_printf("LAND DOWNWARD\n");
+		character->controller = &alisa_landDownwardSlashController;
+		character->controller(character, mapInfo, characterCollection);
 		return;
 	}
 
@@ -710,6 +813,28 @@ void alisa_jumpDownwardSlashController(CharacterAttr* character, const MapInfo *
 	} else {
 		character->nextAction = EAlisaJumpDownwardSlash;
 	}
+}
+
+void alisa_landDownwardSlashController(CharacterAttr* character, const MapInfo *mapInfo, 
+	const CharacterCollection *characterCollection) {
+   int nextScreenFrame, nextAnimationFrame, hold;
+   EDirections direction = KEYPRESS_DIRECTION;
+   bool isLastFrame = false;
+   CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
+   character->distanceFromGround = 1024;
+
+   	if (alisa_isStunned(character, charControl, mapInfo, characterCollection)) {
+		return;
+	}
+   
+	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
+
+	if (isLastFrame) {
+		character->controller = &alisa_controller;
+		character->controller(character, mapInfo, characterCollection);
+		return;
+	}
+	character->nextAction = EAlisaLandDownwardSlash;
 }
 
 #define MAX_DIE_ANIMATION 60
@@ -721,7 +846,7 @@ void alisa_dieController(CharacterAttr* character, const MapInfo *mapInfo,
 	
 	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
 	
-	mprinter_printf("DIE CONTROLLER\n");
+	//mprinter_printf("DIE CONTROLLER\n");
 	character->getBounds = &alisa_getBoundingBoxStanding;
 	character->nextAction = EAlisaDie;
 	character->stats.currentStatus = EStatusNoActionCollision;

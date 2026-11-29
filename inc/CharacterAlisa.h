@@ -24,6 +24,9 @@ typedef enum AlisaAction
 	EAlisaJumpDownwardSlash,
 	EAlisaJumpForwardDownwardSlash,
 	EAlisaFallingActionsEnd = EAlisaJumpForwardDownwardSlash,
+	EAlisaJumpUpwardSlash,
+	EAlisaJumpForwardUpwardSlash,
+	EAlisaLandDownwardSlash,
 	EAlisaStunned,
 	EAlisaDie,
 	EAlisaActionCount 
@@ -60,4 +63,6 @@ void alisa_getScreenPosition(const CharacterAttr* alisa, const Position *scr_pos
 	ScreenCharPosition *pos);
 void alisa_setScreenPosition(const CharacterAttr* alisa, Position *scr_pos);
 #define ALISA_DASH_STARTMOVE_FRAME 1
+//#define ALISA_JUMP_MAX_FRAMES 24
+#define ALISA_JUMP_MAX_FRAMES 22
 #endif

@@ -305,13 +305,13 @@ const u16 *pallette_mapcryptunderground_02[] = {  pallette_tileset_crypt_01, pal
 const u16 *mapentryset_mapcryptunderground_02[] = { mapentry_mapcryptunderground_02[0], mapentry_mapcryptunderground_02[1], };
 
 const CharacterInit actors_mapcryptunderground_02[] = {
-	//{ 264, 216, 48, GHOUL_REVIVE, &(const CharacterWaypoints){2, {{264, 216, 48}, {264, 325, 48}}} },
-	{ 264, 264, 90, MOUTHDEMON, &(const CharacterWaypoints){2, {{264, 264, 140}, {264, 264, 50}}} }, 
-	//{ 296, 456, 0, GHOUL }, 
-	//{ 136, 456, 0, GHOUL }, 
-	//{ 72, 552, 0, GHOUL },
-	//{ 344, 632, 0, SKULLDEMON, &(const CharacterWaypoints){2, {{344, 632, 0}, {270, 632, 0}}} }, 
-	//{ 168, 632, 0, GHOUL }
+	{ 264, 216, 48, GHOUL_REVIVE, &(const CharacterWaypoints){2, {{264, 216, 48}, {264, 325, 48}}} },
+	//{ 264, 264, 90, MOUTHDEMON, &(const CharacterWaypoints){2, {{264, 264, 140}, {264, 264, 50}}} }, 
+	{ 296, 456, 0, GHOUL }, 
+	{ 136, 456, 0, GHOUL }, 
+	{ 72, 552, 0, GHOUL },
+	{ 344, 632, 0, SKULLDEMON, &(const CharacterWaypoints){2, {{344, 632, 0}, {270, 632, 0}}} }, 
+	{ 168, 632, 0, GHOUL }
 };
 
 extern const MapInfo mapcryptunderground_01;
@@ -360,5 +360,5 @@ void mapcryptunderground_02_function(struct ScreenAttr *screenAttribute, struct 
 }
 
 extern const MusicTrack musiccrypt;
-const MapInfo mapcryptunderground_02 = { 464, 768, 2, 60, 2, 2, 1, 0, 0, NULL , mapentryset_mapcryptunderground_02, vram_mapcryptunderground_02, pallette_mapcryptunderground_02,
+const MapInfo mapcryptunderground_02 = { 464, 768, 2, 60, 2, 2, 6, 0, 0, NULL , mapentryset_mapcryptunderground_02, vram_mapcryptunderground_02, pallette_mapcryptunderground_02,
 transfer_mapcryptunderground_02, heightMap_mapcryptunderground_02, actors_mapcryptunderground_02, spritemask_mapcryptunderground_02, spritemaskimage_mapcryptunderground_02, &mapcryptunderground_02_function, NULL, NULL, &musiccrypt, {0,0,0,0,0} };
