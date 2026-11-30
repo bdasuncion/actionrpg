@@ -232,10 +232,14 @@ void alisa_controller(CharacterAttr* character, const MapInfo *mapInfo,
 #define ALISA_LASTANIMATIONFRAME_NSLASH 3
 #define ALISA_LASTANIMATIONFRAME_DISPLAY_NSLASH 20
 
+#define CHANGE_DIRECTION_THRESHOLD 5
 void alisa_normalSlashController(CharacterAttr* character, const MapInfo *mapInfo, 
 	const CharacterCollection *characterCollection) {
 	int nextScreenFrame, nextAnimationFrame, hold;
 	bool isLastFrame = false;
+	EDirections direction = KEYPRESS_DIRECTION;
+	int animationFrame = commonGetCurrentAnimationFrame(character);
+	
 	CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
 	character->distanceFromGround = 1024;
 
@@ -249,7 +253,12 @@ void alisa_normalSlashController(CharacterAttr* character, const MapInfo *mapInf
 	
 	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
 	
-	if (commonGetCurrentAnimationFrame(character) >= ALISA_LASTANIMATIONFRAME_NSLASH - 2) {
+	if (direction != EUnknown && animationFrame == 0 && nextScreenFrame < CHANGE_DIRECTION_THRESHOLD) {
+		character->nextDirection = direction;
+		character->faceDirection = direction;
+	}
+	
+	if (animationFrame >= ALISA_LASTANIMATIONFRAME_NSLASH - 2) {
 		//mprinter_printf("LAST FRAME %d\n", nextScreenFrame);
 		if (controlButtonCheckSpecificAction(character, &alisa_prepareDashController)) {
 			charControl->action = ((ActionControl){0, 0, character->direction, character->direction, EAlisaPrepareDash});
@@ -545,6 +554,8 @@ void alisa_jumpUpController(CharacterAttr* character, const MapInfo *mapInfo,
    //mprinter_printf("PRESS %d", KEYPRESS);
    int nextScreenFrame, nextAnimationFrame, hold;
    bool isLastFrame = false;
+   int animationFrame = commonGetCurrentAnimationFrame(character);
+   
    CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
    character->distanceFromGround = 1024;
  
@@ -564,6 +575,13 @@ void alisa_jumpUpController(CharacterAttr* character, const MapInfo *mapInfo,
 
 	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
 
+	if (direction != EUnknown && animationFrame == 0 && nextScreenFrame < CHANGE_DIRECTION_THRESHOLD) {
+		character->nextDirection = direction;
+		character->faceDirection = direction;
+		character->controller = &alisa_jumpForwardController;
+		character->controller(character, mapInfo, characterCollection);
+	}
+	
 	//if (isLastFrame) {
 	if (character->movementCtrl.currentFrame >= ALISA_JUMP_MAX_FRAMES) {
 		character->nextDirection = character->direction&EDirectionsMax;
@@ -698,6 +716,8 @@ void alisa_jumpController(CharacterAttr* character, const MapInfo *mapInfo,
 	const CharacterCollection *characterCollection) {
    EDirections direction = KEYPRESS_DIRECTION;
    //if (direction != EUnknown) {
+   
+   
    
    if (direction == character->direction) {
 		character->controller = &alisa_jumpForwardController;

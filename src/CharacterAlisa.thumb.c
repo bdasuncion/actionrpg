@@ -825,38 +825,14 @@ void alisa_actionJumpForward(CharacterAttr* alisa, const MapInfo *mapInfo,
 	const CharacterCollection *characterCollection, CharacterActionCollection *charActionCollection) {
 	bool isLastFrame = false;
 	
-	//mprinter_printf("JUMP FORWARD\n");
+	alisa->delta.x = alisa_jumpOffsetX[alisa->direction];
+	alisa->position.x += alisa->delta.x;
+	alisa->delta.y = alisa_jumpOffsetY[alisa->direction];
+	alisa->position.y += alisa->delta.y;
+	//}
 	
-	alisa->spriteDisplay.imageUpdateStatus = ENoUpdate;
-	alisa->spriteDisplay.palleteUpdateStatus = ENoUpdate;
-	if (commonUpdateCharacterAnimation(alisa) == EUpdate) {
-		alisa->spriteDisplay.imageUpdateStatus = EUpdate;
-		alisa->spriteDisplay.palleteUpdateStatus = EUpdate;
-	}
-	
-	if (alisa->action != alisa->nextAction) {
-		alisa->movementCtrl.maxFrames = ALISA_RISING_SCREEN_FRAME;
-	}
-	
-	alisa->action = alisa->nextAction;
-	alisa->direction = alisa->nextDirection&EDirectionsMax;
-	
-	if (alisa->movementCtrl.currentFrame < ALISA_RISING_SCREEN_FRAME) {
-		alisa->delta.z = alisa_jumpOffset[alisa->movementCtrl.currentFrame];
-		alisa->position.z += alisa->delta.z;
-		alisa->delta.x = alisa_jumpOffsetX[alisa->direction];
-		alisa->position.x += alisa->delta.x;
-		alisa->delta.y = alisa_jumpOffsetY[alisa->direction];
-		alisa->position.y += alisa->delta.y;
-	} else {
-		alisa->delta.x = alisa_jumpOffsetX[alisa->direction];
-		alisa->position.x += alisa->delta.x;
-		alisa->delta.y = alisa_jumpOffsetY[alisa->direction];
-		alisa->position.y += alisa->delta.y;
-	}
-	
-	++alisa->movementCtrl.currentFrame;
-	alisa->spriteDisplay.spriteSet = alisaJumpWithSwordSet[alisa->faceDirection&EDirectionsMax];
+	alisa->nextAction = EAlisaJumpUp;
+	alisa_actionJumpUp(alisa, mapInfo, characterCollection, charActionCollection);
 }
 
 void alisa_actionFallingDown(CharacterAttr* alisa, const MapInfo *mapInfo, 
@@ -1127,6 +1103,7 @@ void alisa_actionJumpUpwardSlash(CharacterAttr* alisa, const MapInfo *mapInfo,
 		alisa->delta.z = alisa_jumpOffset[alisa->movementCtrl.currentFrame];
 		alisa->position.z += alisa->delta.z;
 	}
+	mprinter_printf("HEIGHT:%d\n", CONVERT_2POS(alisa->position.z));
 	
 	
 	++alisa->movementCtrl.currentFrame;
