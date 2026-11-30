@@ -1103,8 +1103,6 @@ void alisa_actionJumpUpwardSlash(CharacterAttr* alisa, const MapInfo *mapInfo,
 		alisa->delta.z = alisa_jumpOffset[alisa->movementCtrl.currentFrame];
 		alisa->position.z += alisa->delta.z;
 	}
-	mprinter_printf("HEIGHT:%d\n", CONVERT_2POS(alisa->position.z));
-	
 	
 	++alisa->movementCtrl.currentFrame;
 	if (alisa->spriteDisplay.currentAnimationFrame == ALISA_JUMP_UPWARDSLASH_LASTFRAME && alisa->spriteDisplay.numberOfFramesPassed > 5) {
