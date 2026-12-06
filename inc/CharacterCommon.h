@@ -196,4 +196,8 @@ void commonCharacter_createAttackBoundingBox(const Position *position, const s32
 static inline EDirections getRandomDirection() {
 	return GET_REMAINDER_8(rand());
 }
+
+static inline EDirections getReverseDirection(EDirections direction) {
+	return (direction + 4)&EDirectionsMax;
+}
 #endif

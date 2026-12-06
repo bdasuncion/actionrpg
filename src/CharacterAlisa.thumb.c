@@ -22,6 +22,7 @@
 
 #define ALISA_RUN_MVMNT_CTRL_MAX 5
 #define ALISA_DASH_MVMNT_CTRL_MAX 4
+#define ALISA_KNOCKBACK_MVMNT_CTRL_MAX 2
 
 #define ALISA_FALLING_MOVEMENT 3
 
@@ -56,11 +57,11 @@ const s32 alisa_runOffsetY[EDirectionsCount][ALISA_RUN_MVMNT_CTRL_MAX] = {
 };
 
 const s32 alisa_dashOffsetX[EDirectionsCount][ALISA_DASH_MVMNT_CTRL_MAX] = {
-	{0,0,0},
+	{0,0,0,0},
 	{4*MOVE_DIAG,4*MOVE_DIAG,4*MOVE_DIAG,4*MOVE_DIAG},
 	{4*MOVE_STR,4*MOVE_STR,4*MOVE_STR,4*MOVE_STR},
 	{4*MOVE_DIAG,4*MOVE_DIAG,4*MOVE_DIAG,4*MOVE_DIAG},
-	{0,0,0},
+	{0,0,0,0},
 	{-4*MOVE_DIAG,-4*MOVE_DIAG,-4*MOVE_DIAG,-4*MOVE_DIAG},
 	{-4*MOVE_STR,-4*MOVE_STR,-4*MOVE_STR,-4*MOVE_STR},
 	{-4*MOVE_DIAG,-4*MOVE_DIAG,-4*MOVE_DIAG,-4*MOVE_DIAG}
@@ -69,14 +70,35 @@ const s32 alisa_dashOffsetX[EDirectionsCount][ALISA_DASH_MVMNT_CTRL_MAX] = {
 const s32 alisa_dashOffsetY[EDirectionsCount][ALISA_DASH_MVMNT_CTRL_MAX] = {
 	{4*MOVE_STR,4*MOVE_STR,4*MOVE_STR,4*MOVE_STR},
 	{4*MOVE_DIAG,4*MOVE_DIAG,4*MOVE_DIAG,4*MOVE_DIAG},
-	{0,0,0},
+	{0,0,0,0},
 	{-4*MOVE_DIAG,-4*MOVE_DIAG,-4*MOVE_DIAG,-4*MOVE_DIAG},
 	{-4*MOVE_STR,-4*MOVE_STR,-4*MOVE_STR,-4*MOVE_STR},
 	{-4*MOVE_DIAG,-4*MOVE_DIAG,-4*MOVE_DIAG,-4*MOVE_DIAG},
-	{0,0,0},
+	{0,0,0,0},
 	{4*MOVE_DIAG,4*MOVE_DIAG,4*MOVE_DIAG,4*MOVE_DIAG}
 };
 
+const s32 alisa_knockbackOffsetX[EDirectionsCount][ALISA_KNOCKBACK_MVMNT_CTRL_MAX] = {
+	{0,0,0},
+	{0,0,0},
+	{1*MOVE_STR,-1*MOVE_STR,0},
+	{0,0,0},
+	{0,0,0},
+	{0,0,0},
+	{-1*MOVE_STR,1*MOVE_STR,0},
+	{0,0,0}
+};
+
+const s32 alisa_knockbackOffsetY[EDirectionsCount][ALISA_DASH_MVMNT_CTRL_MAX] = {
+	{1*MOVE_STR,-1*MOVE_STR,0},
+	{0,0,0},
+	{0,0,0},
+	{0,0,0},
+	{-1*MOVE_STR,1*MOVE_STR,0},
+	{0,0,0},
+	{0,0,0},
+	{0,0,0}
+};
 //const s32 alisa_jumpOffset[] = {1*MOVE_STR, 2*MOVE_STR, 2*MOVE_STR};
 const s32 alisa_jumpOffset[] = 
 	{1*MOVE_STR, 2*MOVE_STR, 2*MOVE_STR, 1*MOVE_STR, 2*MOVE_STR, 2*MOVE_STR,
@@ -190,6 +212,8 @@ void alisa_actionDashForward(CharacterAttr* alisa, const MapInfo *mapInfo,
 	const CharacterCollection *characterCollection, CharacterActionCollection *charActionCollection);
 void alisa_actionDashBackward(CharacterAttr* alisa, const MapInfo *mapInfo,
 	const CharacterCollection *characterCollection, CharacterActionCollection *charActionCollection);
+void alisa_actionKnockback(CharacterAttr* alisa, const MapInfo *mapInfo,
+	const CharacterCollection *characterCollection, CharacterActionCollection *charActionCollection);
 void alisa_actionJumpUp(CharacterAttr* alisa, const MapInfo *mapInfo, 
 	const CharacterCollection *characterCollection, CharacterActionCollection *charActionCollection);
 void alisa_actionJumpForward(CharacterAttr* alisa, const MapInfo *mapInfo, 
@@ -250,6 +274,7 @@ const CharFuncAction alisa_actions[] = {
 	&alisa_actionPrepareDash,
 	&alisa_actionDashForward,
 	&alisa_actionDashBackward,
+	&alisa_actionKnockback,
 	&alisa_actionJumpUp,
 	&alisa_actionJumpForward,
 	&alisa_actionFallingDown,
@@ -794,6 +819,56 @@ void alisa_actionDashBackward(CharacterAttr* alisa, const MapInfo *mapInfo,
 	alisa->spriteDisplay.spriteSet = alisaDashBackwardWithSwordSet[alisa->faceDirection&EDirectionsMax];
 }
 
+#define FRAMES_FLYBACK 4
+
+void alisa_actionKnockback(CharacterAttr* alisa, const MapInfo *mapInfo,
+	const CharacterCollection *characterCollection, CharacterActionCollection *charActionCollection) {
+    bool isLastFrame = false;
+	int displayCountFrame = commonGetCurrentDisplayFrame(alisa);
+	//mprinter_printf("DASH BACKWARD\n");
+	alisa->spriteDisplay.imageUpdateStatus = ENoUpdate;
+	alisa->spriteDisplay.palleteUpdateStatus = ENoUpdate;
+	if (commonUpdateCharacterAnimation(alisa) == EUpdate) {
+		alisa->spriteDisplay.imageUpdateStatus = EUpdate;
+		alisa->spriteDisplay.palleteUpdateStatus = EUpdate;
+	}
+	
+	if (alisa->action != alisa->nextAction) {
+	    alisa->movementCtrl.maxFrames = ALISA_KNOCKBACK_MVMNT_CTRL_MAX;
+		alisa->movementCtrl.currentFrame = 0;
+	}
+	
+	alisa->action = alisa->nextAction;
+	alisa->direction = alisa->nextDirection&EDirectionsMax;
+	
+	alisa->movementCtrl.currentFrame = (!(alisa->movementCtrl.currentFrame >= alisa->movementCtrl.maxFrames))*
+	    alisa->movementCtrl.currentFrame;
+
+	//if (displayCountFrame <= FRAMES_FLYBACK) {
+	//	alisa->position.z += CONVERT_2MOV(1);
+	//}
+	
+	if (commonGetCurrentAnimationFrame(alisa) == 0) {
+		//alisa->delta.x = alisa_knockbackOffsetX[alisa->direction][alisa->movementCtrl.currentFrame];
+		alisa->delta.x = alisa_knockbackOffsetX[alisa->direction][0];
+		alisa->position.x += alisa->delta.x;
+		
+		//alisa->delta.y = alisa_knockbackOffsetY[alisa->direction][alisa->movementCtrl.currentFrame];
+		alisa->delta.y = alisa_knockbackOffsetY[alisa->direction][0];
+		alisa->position.y += alisa->delta.y;
+	} //else {
+	
+	if (commonGetCurrentDisplayFrame(alisa) < (ALISA_MAX_STUN_ANIMATION << 1)) {
+		alisa->delta.z = alisa_jumpOffset[0];
+		alisa->position.z += alisa_jumpOffset[0];
+	} else {
+		commonGravityEffect(alisa, alisa_zOffsetDown[alisa->movementCtrl.currentFrame&1]);
+	}
+	
+	++alisa->movementCtrl.currentFrame;
+	alisa->spriteDisplay.spriteSet = alisaKnockbackSet[alisa->faceDirection&EDirectionsMax];
+}
+
 void alisa_actionJumpUp(CharacterAttr* alisa, const MapInfo *mapInfo, 
 	const CharacterCollection *characterCollection, CharacterActionCollection *charActionCollection) {
 	bool isLastFrame = false;
@@ -807,6 +882,7 @@ void alisa_actionJumpUp(CharacterAttr* alisa, const MapInfo *mapInfo,
 	
 	if (alisa->action != alisa->nextAction) {
 		alisa->movementCtrl.maxFrames = ALISA_RISING_SCREEN_FRAME;
+		alisa->movementCtrl.currentFrame = 0;
 	}
 	
 	alisa->action = alisa->nextAction;
@@ -1201,7 +1277,6 @@ void alisa_checkMapCollision(CharacterAttr* alisa, const MapInfo* mapInfo) {
 	CharacterPlayerControl *charControl = (CharacterPlayerControl*)alisa->free;
 	int fallingDown = 1024;
 	alisa->direction &= EDirectionsMax;
-	//mprinter_printf("ALISA MAP COLLISION\n");
 	
 	if (alisa->action >= EAlisaFallingActionsStart &&  
 		alisa->action <= EAlisaFallingActionsEnd ) {
@@ -1215,6 +1290,7 @@ void alisa_checkMapCollision(CharacterAttr* alisa, const MapInfo* mapInfo) {
 		commonGetBoundsFromMap(CONVERT_2POS(alisa->position.x) + alisa_mapCollisionXAdjust[i], 
 			CONVERT_2POS(alisa->position.y) + alisa_mapCollisionYAdjust[i], mapInfo, &mapBoundingBox);
 		int dist = common_fallingDown(alisa, &characterBoundingBox, &mapBoundingBox);
+		//mprinter_printf("FALING DOWN DIST CALC %d\n", dist);
 		if (dist < fallingDown && dist >= 0) {
 			fallingDown = dist;
 		}
@@ -1306,6 +1382,13 @@ bool alisa_isHit(CharacterAttr *alisa, CharacterActionEvent *actionEvent) {
 	if (alisa->stats.currentStatus == EStatusNoActionCollision) {
 		return false;
 	}
+	
+	EDirections sourceDirection;
+	common_faceTarget(&alisa->position, &actionEvent->source->position, 
+		&sourceDirection);
+		
+	alisa->nextDirection = getReverseDirection(sourceDirection);
+	//alisa->faceDirection = sourceDirection;
 	alisa->stats.currentLife -= 1;
 	charControl->currentStatus = EAlisaStatusStunned;
 	

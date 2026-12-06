@@ -16,6 +16,7 @@ typedef enum AlisaAction
 	EAlisaPrepareDash,
 	EAlisaDashForward,
 	EAlisaDashBackward,
+	EAlisaKnockback,
 	EAlisaJumpUp,
 	EAlisaJumpForward,
 	EAlisaFallingActionsStart,
@@ -65,4 +66,5 @@ void alisa_setScreenPosition(const CharacterAttr* alisa, Position *scr_pos);
 #define ALISA_DASH_STARTMOVE_FRAME 1
 //#define ALISA_JUMP_MAX_FRAMES 24
 #define ALISA_JUMP_MAX_FRAMES 22
+#define ALISA_MAX_STUN_ANIMATION 8
 #endif

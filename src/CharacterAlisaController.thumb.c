@@ -10,7 +10,7 @@
 #include "ManagerPrinter.h"
 
 #define MAX_BUTTON_INTERVAL 30
-#define MAX_STUN_ANIMATION 30
+#define MAX_DEATH_ANIMATION 30
 #define ALISA_NORMALATTACK_INTERVALMAX 8
 
 #define ALISA_MIN_BACKWARD_DASH 4
@@ -207,6 +207,10 @@ void alisa_controller(CharacterAttr* character, const MapInfo *mapInfo,
 	}
 	
 	if (controlButtonCheck(character)) {
+		if (direction != EUnknown) {
+			character->nextDirection = direction;
+			character->faceDirection = direction;
+		}
 		character->controller(character, mapInfo, characterCollection);
 		return;
 	}
@@ -232,13 +236,14 @@ void alisa_controller(CharacterAttr* character, const MapInfo *mapInfo,
 #define ALISA_LASTANIMATIONFRAME_NSLASH 3
 #define ALISA_LASTANIMATIONFRAME_DISPLAY_NSLASH 20
 
-#define CHANGE_DIRECTION_THRESHOLD 5
+#define CHANGE_DIRECTION_THRESHOLD 8
 void alisa_normalSlashController(CharacterAttr* character, const MapInfo *mapInfo, 
 	const CharacterCollection *characterCollection) {
 	int nextScreenFrame, nextAnimationFrame, hold;
 	bool isLastFrame = false;
 	EDirections direction = KEYPRESS_DIRECTION;
 	int animationFrame = commonGetCurrentAnimationFrame(character);
+	int displayCountFrame = commonGetCurrentDisplayFrame(character);
 	
 	CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
 	character->distanceFromGround = 1024;
@@ -253,7 +258,7 @@ void alisa_normalSlashController(CharacterAttr* character, const MapInfo *mapInf
 	
 	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
 	
-	if (direction != EUnknown && animationFrame == 0 && nextScreenFrame < CHANGE_DIRECTION_THRESHOLD) {
+	if (direction != EUnknown && animationFrame == 0 && displayCountFrame < CHANGE_DIRECTION_THRESHOLD) {
 		character->nextDirection = direction;
 		character->faceDirection = direction;
 	}
@@ -299,6 +304,9 @@ void alisa_spinningSlashController(CharacterAttr* character, const MapInfo *mapI
 	const CharacterCollection *characterCollection) {
 	int nextScreenFrame, nextAnimationFrame, hold;
 	bool isLastFrame = false;
+	EDirections direction = KEYPRESS_DIRECTION;
+	int animationFrame = commonGetCurrentAnimationFrame(character);
+	int displayCountFrame = commonGetCurrentDisplayFrame(character);
 	CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
 	character->distanceFromGround = 1024;
 
@@ -313,10 +321,15 @@ void alisa_spinningSlashController(CharacterAttr* character, const MapInfo *mapI
 			return;
 		}
 	}
-	
+		
 	//mprinter_printf("SPIN SLASH CONTROLLER\n");
 	character->nextAction = EAlisaSpinningSwordSlash;
 	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
+	
+	if (direction != EUnknown && animationFrame == 0 && displayCountFrame < CHANGE_DIRECTION_THRESHOLD) {
+		character->nextDirection = direction;
+		character->faceDirection = direction;
+	}
 	
 	if (currentAnimationFrame >= ALISA_LASTANIMATIONFRAME_SPSLASH - 2) {
 		if (controlButtonCheckSpecificAction(character, &alisa_prepareDashController)) {
@@ -350,6 +363,9 @@ void alisa_strongSlashController(CharacterAttr* character, const MapInfo *mapInf
 	const CharacterCollection *characterCollection) {
 	int nextScreenFrame, nextAnimationFrame, hold;
 	bool isLastFrame = false;
+	EDirections direction = KEYPRESS_DIRECTION;
+	int animationFrame = commonGetCurrentAnimationFrame(character);
+	int displayCountFrame = commonGetCurrentDisplayFrame(character);
 	CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
 	character->distanceFromGround = 1024;
 
@@ -362,6 +378,11 @@ void alisa_strongSlashController(CharacterAttr* character, const MapInfo *mapInf
 	}
 	character->nextAction = EAlisaStrongSwordSlash;
 	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
+	
+	if (direction != EUnknown && animationFrame == 0 && displayCountFrame < CHANGE_DIRECTION_THRESHOLD)  {
+		character->nextDirection = direction;
+		character->faceDirection = direction;
+	}
 	
 	if (commonGetCurrentAnimationFrame(character) >= ALISA_LASTANIMATIONFRAME_SSLASH - 1) {
 		if (controlButtonCheckSpecificAction(character, &alisa_prepareDashController)) {
@@ -401,6 +422,8 @@ void alisa_slashController(CharacterAttr* character, const MapInfo *mapInfo,
 	const CharacterCollection *characterCollection) {
    int nextScreenFrame, nextAnimationFrame, hold;
    bool isLastFrame = false;
+   EDirections direction = KEYPRESS_DIRECTION;
+   int animationFrame = commonGetCurrentAnimationFrame(character);
    CharacterPlayerControl *charControl = (CharacterPlayerControl*)character->free;
    character->distanceFromGround = 1024;
    
@@ -881,22 +904,26 @@ void alisa_stunnedController(CharacterAttr* character, const MapInfo *mapInfo,
 	//mprinter_printf("ACTIONS %d %d\n", character->nextAction, character->action);
 	commonGetCharacterNextFrame(character, &nextScreenFrame, &nextAnimationFrame, &isLastFrame);
 	
-	//mprinter_printf("SCREEN %d %d\n", nextScreenFrame, MAX_STUN_ANIMATION);
-	if (nextScreenFrame > MAX_STUN_ANIMATION) {
-		if (character->stats.currentLife <= 0) {
-			//mprinter_printf("GO TO DIE CONTROLLER");
+	
+	if (character->nextAction == EAlisaStunned && nextScreenFrame > MAX_DEATH_ANIMATION) {
 			charControl->currentStatus = EAlisaStatusDie;
 			character->controller = &alisa_dieController;
 			return;
-		}
-		
+	}
+	
+	if (character->nextAction != EAlisaStunned && nextScreenFrame > ALISA_MAX_STUN_ANIMATION) {
 		charControl->currentStatus = EAlisaStatusNormal;
 		character->controller = &alisa_controller;
-		//alisa_controller(character);
 		return;
 	}
 	
 	character->getBounds = &alisa_getBoundingBoxStanding;
-	character->nextAction = EAlisaStunned;
+	if (character->stats.currentLife <= 0) {
+		character->nextAction = EAlisaStunned;
+	} else {
+		character->distanceFromGround = 1024;
+		character->nextAction = EAlisaKnockback;
+	}
+	
 	character->stats.currentStatus = EStatusNoActionCollision;
 }

@@ -119,3 +119,12 @@ extern const SpriteSet alisa_landdownwardslash_up;
 
 const SpriteSet * const alisaLandDownwardSlashSet[] = { &alisa_landdownwardslash_down, &alisa_landdownwardslash_down, &alisa_landdownwardslash_right, 
     &alisa_landdownwardslash_up, &alisa_landdownwardslash_up, &alisa_landdownwardslash_up, &alisa_landdownwardslash_left, &alisa_landdownwardslash_down };
+
+
+extern const SpriteSet alisa_knockback_down;
+extern const SpriteSet alisa_knockback_left;
+extern const SpriteSet alisa_knockback_right;
+extern const SpriteSet alisa_knockback_up;
+
+const SpriteSet * const alisaKnockbackSet[] = { &alisa_knockback_down, &alisa_knockback_down, &alisa_knockback_right, 
+    &alisa_knockback_up, &alisa_knockback_up, &alisa_knockback_up, &alisa_knockback_left, &alisa_knockback_down };
