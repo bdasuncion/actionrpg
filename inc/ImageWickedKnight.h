@@ -42,8 +42,24 @@ extern const unsigned int wickedknight_body_attack_up_image0[];
 extern const unsigned int wickedknight_sword_horizontal_image0[];
 extern const unsigned int wickedknight_sword_horizontal_image1[];
 extern const unsigned int wickedknight_sword_horizontal_image2[];
+extern const unsigned int wickedknight_sword_horizontal_image3[];
 extern const unsigned int wickedknight_sword_vertical_image0[];
 extern const unsigned int wickedknight_sword_vertical_image1[];
 extern const unsigned int wickedknight_sword_vertical_image2[];
 extern const unsigned int wickedknight_sword_vertical_image3[];
+extern const unsigned int wickedknight_sword_vertical_image4[];
+extern const unsigned int wickedknight_sword_vertical_image5[];
+
+extern const unsigned int wickedknight_armdownslash_down_image0[];
+extern const unsigned int wickedknight_armdownslash_down_image1[];
+extern const unsigned int wickedknight_armdownslash_down_image2[];
+extern const unsigned int wickedknight_armdownslash_down_image3[];
+extern const unsigned int wickedknight_armdownslash_up_image0[];
+extern const unsigned int wickedknight_armdownslash_up_image1[];
+extern const unsigned int wickedknight_armdownslash_up_image2[];
+extern const unsigned int wickedknight_armdownslashhorizontal_side_image0[];
+extern const unsigned int wickedknight_armdownslashhorizontal_side_image1[];
+extern const unsigned int wickedknight_armdownslashvertical_side_image0[];
+extern const unsigned int wickedknight_armdownslashvertical_side_image1[];
+
 #endif

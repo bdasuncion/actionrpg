@@ -440,17 +440,9 @@ void alisa_slashController(CharacterAttr* character, const MapInfo *mapInfo,
 	
 	if (controlButtonHold(charControl, &alisa_slashController, &hold, ALISA_NORMALATTACK_INTERVALMAX) &&
 		(character->nextAction != EAlisaNormalSwordSlash && character->nextAction != EAlisaStrongSwordSlash)) {
-		//TODO Add strong attack for when normal attack threshhold is reached
-		//if (hold >= ALISA_NORMALATTACK_INTERVALMAX) {
-		//	character->nextAction = EAlisaStrongSwordSlash;
-		//	character->controller = &alisa_strongSlashController;
-		//	character->controller(character, mapInfo, characterCollection);
-		//	return;
-		//} else {
-			character->nextAction = EAlisaNormalSwordSlash;
-			character->controller = &alisa_normalSlashController;
-			character->controller(character, mapInfo, characterCollection);
-		//}
+		character->nextAction = EAlisaNormalSwordSlash;
+		character->controller = &alisa_normalSlashController;
+		character->controller(character, mapInfo, characterCollection);
 	}
 	
 	character->nextAction = EAlisaStand;
